@@ -64,7 +64,7 @@ export default function AdminPostsPage() {
         sessionStorage.setItem("admin_token", token);
       } else {
         setIsAuthenticated(false);
-        setAuthError("Mã truy cập không chính xác.");
+        setAuthError(result.error || "Mã truy cập không chính xác.");
       }
     } catch {
       setAuthError("Lỗi kết nối. Kiểm tra Supabase configuration.");

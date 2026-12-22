@@ -169,7 +169,7 @@ export async function GET(request: NextRequest) {
     const token =
       searchParams.get("token") || request.headers.get("x-admin-token");
 
-    const ADMIN_SECRET = process.env.ADMIN_SECRET || "thinh2026";
+    const ADMIN_SECRET = process.env.ADMIN_SECRET_KEY || process.env.ADMIN_SECRET || "thinh2026";
     if (token !== ADMIN_SECRET) {
       return NextResponse.json(
         { success: false, error: "Bạn không có quyền truy cập dữ liệu này." },
@@ -201,7 +201,7 @@ export async function PATCH(request: NextRequest) {
     const token =
       searchParams.get("token") || request.headers.get("x-admin-token");
 
-    const ADMIN_SECRET = process.env.ADMIN_SECRET || "thinh2026";
+    const ADMIN_SECRET = process.env.ADMIN_SECRET_KEY || process.env.ADMIN_SECRET || "thinh2026";
     if (token !== ADMIN_SECRET) {
       return NextResponse.json(
         { success: false, error: "Không có quyền thao tác." },
@@ -247,7 +247,7 @@ export async function DELETE(request: NextRequest) {
     const token =
       searchParams.get("token") || request.headers.get("x-admin-token");
 
-    const ADMIN_SECRET = process.env.ADMIN_SECRET || "thinh2026";
+    const ADMIN_SECRET = process.env.ADMIN_SECRET_KEY || process.env.ADMIN_SECRET || "thinh2026";
     if (token !== ADMIN_SECRET) {
       return NextResponse.json(
         { success: false, error: "Không có quyền thao tác." },

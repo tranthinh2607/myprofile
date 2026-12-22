@@ -13,6 +13,9 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table";
 import { uploadPostImage } from "@/app/admin/posts/actions";
+import { ProductCardExtension } from "@/components/admin/ProductCardExtension";
+import { InsertProductModal } from "@/components/admin/InsertProductModal";
+import type { ProductCardData } from "@/components/blog/ProductCardBlock";
 
 import {
   Bold,
@@ -49,6 +52,7 @@ import {
   Sparkles,
   Loader2,
   Trash2,
+  Package,
 } from "lucide-react";
 
 interface RichWordEditorProps {
@@ -177,6 +181,7 @@ export function RichWordEditor({ value, onChange, token }: RichWordEditorProps) 
   const [showTableMenu, setShowTableMenu] = useState(false);
   const [showImageMenu, setShowImageMenu] = useState(false);
   const [showSymbolModal, setShowSymbolModal] = useState(false);
+  const [showProductModal, setShowProductModal] = useState(false);
   const [symbolCategory, setSymbolCategory] = useState("Toán học");
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [sourceMode, setSourceMode] = useState(false);
@@ -299,6 +304,7 @@ export function RichWordEditor({ value, onChange, token }: RichWordEditorProps) 
       Placeholder.configure({
         placeholder: "Nhập nội dung bài viết như soạn thảo Microsoft Word...",
       }),
+      ProductCardExtension,
     ],
     content: value,
     immediatelyRender: false,
@@ -897,6 +903,17 @@ export function RichWordEditor({ value, onChange, token }: RichWordEditorProps) 
                 <span>Video YouTube</span>
               </button>
 
+              {/* Insert Product / Direct Download Card */}
+              <button
+                type="button"
+                onClick={() => setShowProductModal(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-cyan-400 border border-cyan-500/30 hover:border-cyan-500/60 transition-colors cursor-pointer"
+                title="Chèn thẻ sản phẩm hoặc file tải về trực tiếp (không cần Google Drive)"
+              >
+                <Package className="w-3.5 h-3.5" />
+                <span>Chèn Sản Phẩm</span>
+              </button>
+
               {/* Insert Link */}
               <button
                 type="button"
@@ -1297,6 +1314,14 @@ export function RichWordEditor({ value, onChange, token }: RichWordEditorProps) 
           </div>
         </div>
       )}
+      {/* Product / Direct Download Insert Modal */}
+      <InsertProductModal
+        isOpen={showProductModal}
+        onClose={() => setShowProductModal(false)}
+        onInsert={(data: ProductCardData) => {
+          editor.chain().focus().insertProductCard(data).run();
+        }}
+      />
     </div>
   );
 }

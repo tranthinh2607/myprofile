@@ -30,9 +30,13 @@ async function getBlogPosts(): Promise<Post[]> {
       .eq("status", "published")
       .order("published_at", { ascending: false });
 
-    if (error) return [];
+    if (error) {
+      console.error("getBlogPosts Supabase error:", error.message);
+      return [];
+    }
     return data || [];
-  } catch {
+  } catch (err) {
+    console.error("getBlogPosts failed:", err);
     return [];
   }
 }

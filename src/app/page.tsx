@@ -23,9 +23,13 @@ async function getLatestPosts(): Promise<Post[]> {
       .order("published_at", { ascending: false })
       .limit(30);
 
-    if (error || !data) return [];
+    if (error || !data) {
+      if (error) console.error("getLatestPosts Supabase error:", error.message);
+      return [];
+    }
     return data;
-  } catch {
+  } catch (err) {
+    console.error("getLatestPosts failed:", err);
     return [];
   }
 }

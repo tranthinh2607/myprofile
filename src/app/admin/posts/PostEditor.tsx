@@ -178,6 +178,11 @@ export function PostEditor({ mode, initialPost, token, onSave }: PostEditorProps
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Ảnh bìa quá lớn (tối đa 4MB để đảm bảo upload ổn định trên Vercel).");
+      return;
+    }
+
     setUploading(true);
     setError("");
     try {
@@ -189,8 +194,18 @@ export function PostEditor({ mode, initialPost, token, onSave }: PostEditorProps
       } else {
         setError(result.error || "Upload thất bại");
       }
-    } catch {
-      setError("Lỗi upload ảnh");
+    } catch (err) {
+      console.error("Upload cover image failed:", err);
+      const message = err instanceof Error && err.message ? err.message : "";
+      if (message.toLowerCase().includes("body") || message.includes("413")) {
+        setError("Ảnh quá lớn so với giới hạn server (4MB). Vui lòng nén ảnh trước khi tải lên.");
+      } else {
+        setError(
+          message
+            ? `Lỗi upload ảnh: ${message}`
+            : "Lỗi upload ảnh: Không thể kết nối server (kiểm tra biến môi trường Supabase & ADMIN_SECRET_KEY trên Vercel)."
+        );
+      }
     } finally {
       setUploading(false);
     }
@@ -240,8 +255,18 @@ export function PostEditor({ mode, initialPost, token, onSave }: PostEditorProps
       } else {
         setError(result.error || "Lưu thất bại");
       }
-    } catch {
-      setError("Lỗi kết nối server");
+    } catch (err) {
+      console.error("Save post failed:", err);
+      const message = err instanceof Error && err.message ? err.message : "";
+      if (message.toLowerCase().includes("body") || message.includes("413")) {
+        setError("Nội dung bài viết quá lớn (có thể do ảnh base64). Vui lòng giảm kích thước hoặc số lượng ảnh.");
+      } else {
+        setError(
+          message
+            ? `Lỗi kết nối server: ${message}`
+            : "Lỗi kết nối server: Kiểm tra biến môi trường Supabase & ADMIN_SECRET_KEY trên Vercel."
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -269,9 +294,12 @@ export function PostEditor({ mode, initialPost, token, onSave }: PostEditorProps
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             {error && (
-              <span className="text-xs text-red-400 font-mono hidden sm:block">
+              <span
+                title={error}
+                className="text-xs text-red-400 font-mono hidden sm:block max-w-[260px] md:max-w-sm truncate"
+              >
                 {error}
               </span>
             )}
@@ -295,7 +323,21 @@ export function PostEditor({ mode, initialPost, token, onSave }: PostEditorProps
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+        {error && (
+          <div className="flex items-start justify-between gap-3 text-xs text-red-300 font-mono bg-red-950/30 border border-red-800/60 px-4 py-3 rounded-xl">
+            <span className="leading-relaxed">⚠ {error}</span>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              className="text-red-400 hover:text-red-200 shrink-0 cursor-pointer"
+              aria-label="Đóng thông báo lỗi"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Editor */}
         <div className="lg:col-span-2 space-y-5">
           {/* Title */}
@@ -538,7 +580,7 @@ export function PostEditor({ mode, initialPost, token, onSave }: PostEditorProps
                   <>
                     <ImageIcon className="w-6 h-6 group-hover:text-emerald-400 transition-colors" />
                     <span className="text-xs font-mono">Bấm để tải ảnh lên</span>
-                    <span className="text-[10px] text-zinc-600">PNG, JPG, WebP (tối đa 5MB)</span>
+                    <span className="text-[10px] text-zinc-600">PNG, JPG, WebP (tối đa 4MB)</span>
                   </>
                 )}
               </button>
@@ -653,6 +695,7 @@ export function PostEditor({ mode, initialPost, token, onSave }: PostEditorProps
             </div>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

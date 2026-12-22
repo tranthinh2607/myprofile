@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import { ImageIcon, Maximize2, X, Play } from "lucide-react";
+import { ProductCardBlock } from "@/components/blog/ProductCardBlock";
 
 // Import highlight.js theme cho dark mode
 import "highlight.js/styles/github-dark.css";
@@ -126,6 +127,30 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
                 return <div className="my-4">{children}</div>;
               }
               return <p {...props}>{children}</p>;
+            },
+
+            // ==========================================
+            // THẺ SẢN PHẨM / TẢI FILE TRỰC TIẾP (PRODUCT CARD)
+            // ==========================================
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            div: ({ children, ...props }: any) => {
+              if (props["data-product-card"] === "true") {
+                return (
+                  <ProductCardBlock
+                    title={props["data-title"] || ""}
+                    description={props["data-description"] || undefined}
+                    version={props["data-version"] || undefined}
+                    fileUrl={props["data-file-url"] || undefined}
+                    fileName={props["data-file-name"] || undefined}
+                    fileSize={props["data-file-size"] || undefined}
+                    demoUrl={props["data-demo-url"] || undefined}
+                    githubUrl={props["data-github-url"] || undefined}
+                    buttonLabel={props["data-button-label"] || undefined}
+                    kind={props["data-kind"] === "project" ? "project" : "download"}
+                  />
+                );
+              }
+              return <div {...props}>{children}</div>;
             },
 
             // ==========================================
